@@ -3,15 +3,20 @@ package com.lean.extradim
 import android.provider.Settings
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
+import android.util.Log
 
 class ExtraDimTileService : TileService() {
 
+    private val tag = "ExtraDim"
     private val keyActive = "reduce_bright_colors_activated"
 
-    override fun onStartListening() = refresh()
+    override fun onTileAdded() { Log.d(tag, "onTileAdded"); refresh() }
+    override fun onStartListening() { Log.d(tag, "onStartListening"); refresh() }
 
     override fun onClick() {
-        setActive(!isActive())
+        val target = !isActive()
+        Log.d(tag, "onClick -> $target")
+        setActive(target)
         refresh()
     }
 
@@ -21,15 +26,17 @@ class ExtraDimTileService : TileService() {
     private fun setActive(on: Boolean) {
         val v = if (on) 1 else 0
         try {
-            // Funciona si el módulo concedió WRITE_SECURE_SETTINGS
-            Settings.Secure.putInt(contentResolver, keyActive, v)
+            val ok = Settings.Secure.putInt(contentResolver, keyActive, v)
+            Log.d(tag, "putInt ok=$ok")
         } catch (e: SecurityException) {
-            // Fallback con root
+            Log.e(tag, "Sin WRITE_SECURE_SETTINGS, uso su", e)
             try {
-                Runtime.getRuntime()
+                val rc = Runtime.getRuntime()
                     .exec(arrayOf("su", "-c", "settings put secure $keyActive $v"))
                     .waitFor()
-            } catch (_: Exception) {
+                Log.d(tag, "su rc=$rc")
+            } catch (e2: Exception) {
+                Log.e(tag, "su falló", e2)
             }
         }
     }
