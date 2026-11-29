@@ -15,12 +15,15 @@ class ExtraDimTile : TileService() {
     private val key = "reduce_bright_colors_activated"
     private val tag = "ExtraDimTile"
 
-    // Mantiene el mosaico sincronizado si el ajuste cambia desde otro sitio
     private val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
-        override fun onChange(selfChange: Boolean) = refresh()
+        override fun onChange(selfChange: Boolean) {
+            Log.i(tag, "observer: $key = ${read()}")
+            refresh()
+        }
     }
 
     override fun onStartListening() {
+        Log.i(tag, "onStartListening, $key = ${read()}")
         contentResolver.registerContentObserver(Settings.Secure.getUriFor(key), false, observer)
         refresh()
     }
@@ -30,29 +33,36 @@ class ExtraDimTile : TileService() {
     }
 
     override fun onClick() {
-        val target = if (isOn()) 0 else 1
-        if (!setValue(target)) {
-            Toast.makeText(this, R.string.no_permission, Toast.LENGTH_LONG).show()
-        }
+        val before = read()
+        val target = if (before == 1) 0 else 1
+        val how = setValue(target)
+        val after = read()
+        Log.i(tag, "onClick: $before -> objetivo $target, via=$how, ahora=$after")
+        Toast.makeText(this, "Atenuación: $before→$after ($how)", Toast.LENGTH_SHORT).show()
         refresh()
     }
 
-    private fun isOn() = Settings.Secure.getInt(contentResolver, key, 0) == 1
+    private fun read() = Settings.Secure.getInt(contentResolver, key, 0)
+    private fun isOn() = read() == 1
 
-    /** Primero con WRITE_SECURE_SETTINGS; si falla o no se aplica, con root. */
-    private fun setValue(v: Int): Boolean {
+    /** Devuelve "app", "root" o "fallo". */
+    private fun setValue(v: Int): String {
         try {
             Settings.Secure.putInt(contentResolver, key, v)
-            if (Settings.Secure.getInt(contentResolver, key, -1) == v) return true
+            if (read() == v) return "app"
+            Log.w(tag, "putInt no cambió el valor")
         } catch (e: SecurityException) {
-            Log.w(tag, "Sin WRITE_SECURE_SETTINGS, probando root", e)
+            Log.w(tag, "Sin WRITE_SECURE_SETTINGS", e)
         }
         return try {
-            val p = Runtime.getRuntime().exec(arrayOf("su", "-c", "settings put secure $key $v"))
-            p.waitFor(3, TimeUnit.SECONDS) && p.exitValue() == 0
+            val cmd = "content insert --uri content://settings/secure " +
+                "--bind name:s:$key --bind value:s:$v"
+            val p = Runtime.getRuntime().exec(arrayOf("su", "-c", cmd))
+            val ok = p.waitFor(3, TimeUnit.SECONDS) && p.exitValue() == 0
+            if (ok) "root" else "fallo"
         } catch (e: Exception) {
             Log.w(tag, "Root falló", e)
-            false
+            "fallo"
         }
     }
 

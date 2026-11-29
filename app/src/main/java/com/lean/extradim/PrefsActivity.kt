@@ -6,28 +6,28 @@ import android.os.Bundle
 import android.util.Log
 import java.util.concurrent.TimeUnit
 
-/**
- * Se lanza al mantener pulsado el mosaico (ACTION_QS_TILE_PREFERENCES).
- * Abre los ajustes de Atenuación extra y se cierra sin mostrar nada.
- */
 class PrefsActivity : Activity() {
 
+    private val tag = "PrefsActivity"
     private val action = "android.settings.REDUCE_BRIGHT_COLORS_SETTINGS"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Log.i(tag, "onCreate")
         if (!openWithRoot()) openDirect()
         finish()
     }
 
-    // NEW_TASK | CLEAR_TASK (0x10008000): evita que una instancia vieja de Ajustes bloquee la apertura
     private fun openWithRoot(): Boolean = try {
         val p = Runtime.getRuntime().exec(
             arrayOf("su", "-c", "am start -f 0x10008000 -a $action")
         )
-        p.waitFor(3, TimeUnit.SECONDS) && p.exitValue() == 0
+        val done = p.waitFor(3, TimeUnit.SECONDS)
+        val code = if (done) p.exitValue() else -1
+        Log.i(tag, "root am start: terminó=$done código=$code")
+        done && code == 0
     } catch (e: Exception) {
-        Log.w("PrefsActivity", "Root falló", e)
+        Log.w(tag, "Root falló", e)
         false
     }
 
@@ -36,8 +36,9 @@ class PrefsActivity : Activity() {
             startActivity(
                 Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
             )
+            Log.i(tag, "apertura directa OK")
         } catch (e: Exception) {
-            Log.w("PrefsActivity", "Apertura directa falló", e)
+            Log.w(tag, "Apertura directa falló", e)
         }
     }
 }
