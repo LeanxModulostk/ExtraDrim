@@ -1,5 +1,5 @@
 <resources>
     <string name="app_name">Extra Dim Tile</string>
     <string name="tile_label">Atenuación extra</string>
-    <string name="no_permission">Falta WRITE_SECURE_SETTINGS. Instala el módulo y reinicia.</string>
+    <string name="no_permission">No se pudo cambiar el ajuste. Revisa el permiso o root.</string>
 </resources>
