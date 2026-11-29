@@ -10,7 +10,7 @@ android {
     defaultConfig {
         applicationId = "com.lean.extradim"
         minSdk = 29
-        targetSdk = 35
+        targetSdk = 30
         versionCode = 1
         versionName = "1.0"
     }
