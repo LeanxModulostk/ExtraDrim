@@ -1,26 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <uses-permission
-        android:name="android.permission.WRITE_SECURE_SETTINGS"
-        tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"
+        tools:ignore="ProtectedPermissions"
+        xmlns:tools="http://schemas.android.com/tools" />
 
     <application
-        android:icon="@drawable/ic_tile"
-        android:label="@string/app_name">
+        android:label="@string/app_name"
+        android:icon="@drawable/ic_extradim">
 
-        <activity
-            android:name=".MainActivity"
-            android:exported="true">
+        <service
+            android:name=".ExtraDimTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_extradim"
+            android:label="@string/tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
-        </activity>
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="false" />
+        </service>
 
+        <!-- Se abre al mantener pulsado el mosaico -->
         <activity
-            android:name=".PrefsActivity"
+            android:name=".PrefsTrampoline"
             android:exported="true"
             android:excludeFromRecents="true"
             android:theme="@android:style/Theme.NoDisplay">
@@ -28,16 +33,5 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
             </intent-filter>
         </activity>
-
-        <service
-            android:name=".ExtraDimTile"
-            android:exported="true"
-            android:icon="@drawable/ic_tile"
-            android:label="@string/tile_label"
-            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
-            <intent-filter>
-                <action android:name="android.service.quicksettings.action.QS_TILE" />
-            </intent-filter>
-        </service>
     </application>
 </manifest>
