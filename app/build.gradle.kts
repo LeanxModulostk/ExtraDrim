@@ -5,18 +5,18 @@ plugins {
 
 android {
     namespace = "com.lean.extradim"
-    compileSdk = 34
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.lean.extradim"
         minSdk = 29
-        targetSdk = 34
-        versionCode = 2
-        versionName = "1.1"
+        targetSdk = 35
+        versionCode = 1
+        versionName = "1.0"
     }
-
-    lint { abortOnError = false }
-
+    buildTypes {
+        release { isMinifyEnabled = false }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
