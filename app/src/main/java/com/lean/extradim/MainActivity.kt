@@ -1,16 +1,15 @@
 package com.lean.extradim
 
 import android.app.Activity
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
-import android.provider.Settings
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 
 class MainActivity : Activity() {
 
-    private val key = "reduce_bright_colors_activated"
     private lateinit var status: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -21,16 +20,11 @@ class MainActivity : Activity() {
             fitsSystemWindows = true
         }
         status = TextView(this).apply { textSize = 16f }
+
         val toggle = Button(this).apply {
             text = "Alternar atenuación extra"
             setOnClickListener {
-                val cur = Settings.Secure.getInt(contentResolver, key, 0)
-                try {
-                    Settings.Secure.putInt(contentResolver, key, if (cur == 1) 0 else 1)
-                } catch (e: SecurityException) {
-                    status.text = "Sin permiso: usa el botón de root"
-                    return@setOnClickListener
-                }
+                ExtraDim.setActive(this@MainActivity, !ExtraDim.isActive(this@MainActivity))
                 refresh()
             }
         }
@@ -48,7 +42,7 @@ class MainActivity : Activity() {
             text = "Abrir ajustes de Atenuación extra"
             setOnClickListener {
                 try {
-                    startActivity(android.content.Intent("android.settings.REDUCE_BRIGHT_COLORS_SETTINGS"))
+                    startActivity(Intent("android.settings.REDUCE_BRIGHT_COLORS_SETTINGS"))
                 } catch (_: Exception) {
                     try {
                         Runtime.getRuntime().exec(arrayOf("su", "-c",
@@ -66,8 +60,8 @@ class MainActivity : Activity() {
     private fun refresh() {
         val granted = checkSelfPermission("android.permission.WRITE_SECURE_SETTINGS") ==
                 PackageManager.PERMISSION_GRANTED
-        val cur = Settings.Secure.getInt(contentResolver, key, 0)
+        val on = ExtraDim.isActive(this)
         status.text = "WRITE_SECURE_SETTINGS: ${if (granted) "concedido" else "NO concedido"}\n" +
-                "$key = $cur"
+                "Atenuación extra: ${if (on) "activada" else "desactivada"}"
     }
 }
